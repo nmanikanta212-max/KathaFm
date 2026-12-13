@@ -1,0 +1,12 @@
+{
+  "firestore": {
+    "database": "ai-studio-android-kathafm-4142f58a-ebbc-4d56-b14d-d4f57681f0e7",
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    }
+  }
+}

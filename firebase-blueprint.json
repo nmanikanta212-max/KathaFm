@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "CatalogSeries": {
+      "title": "CatalogSeries",
+      "description": "A 100% free, copyright-free (Public Domain / CC0) audio drama series in the KathaFM cloud catalog.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "localizedTitle": { "type": "string" },
+        "author": { "type": "string" },
+        "genre": { "type": "string" },
+        "language": { "type": "string" },
+        "tagsCsv": { "type": "string" },
+        "synopsis": { "type": "string" },
+        "playsLabel": { "type": "string" },
+        "rating": { "type": "number" },
+        "totalEpisodes": { "type": "integer" },
+        "coverVariant": { "type": "integer" },
+        "tintHex": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "featuredHero": { "type": "boolean" },
+        "newArrival": { "type": "boolean" },
+        "trailer": { "type": "boolean" },
+        "topPick": { "type": "boolean" },
+        "popularRank": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "topRated": { "type": "boolean" },
+        "licenseInfo": { "type": "string" },
+        "freePublicDomain": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "localizedTitle", "author", "genre", "language", "tagsCsv", "synopsis",
+        "playsLabel", "rating", "totalEpisodes", "coverVariant", "tintHex", "likesCount",
+        "featuredHero", "newArrival", "trailer", "topPick", "popularRank", "completed",
+        "topRated", "licenseInfo", "freePublicDomain", "createdBy", "createdAt"
+      ]
+    },
+    "CatalogEpisode": {
+      "title": "CatalogEpisode",
+      "description": "An audio drama episode belonging to a copyright-free catalog series.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string" },
+        "episodeNumber": { "type": "integer" },
+        "title": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "lockedByDefault": { "type": "boolean" },
+        "coinCost": { "type": "integer" },
+        "scriptText": { "type": "string" },
+        "freePublicDomain": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "seriesId", "episodeNumber", "title", "durationSeconds", "lockedByDefault",
+        "coinCost", "scriptText", "freePublicDomain", "createdBy", "createdAt"
+      ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated listener account settings and rewarded ad progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "selectedLanguage": { "type": "string" },
+        "activeProfileId": { "type": "string" },
+        "reminderDismissed": { "type": "boolean" },
+        "playbackSpeed": { "type": "number" },
+        "autoPlayNext": { "type": "boolean" },
+        "downloadWifiOnly": { "type": "boolean" },
+        "audioQuality": { "type": "string" },
+        "adsWatchedToday": { "type": "integer" },
+        "claimedAdMilestone7": { "type": "boolean" },
+        "claimedAdMilestone13": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "email", "selectedLanguage", "activeProfileId",
+        "reminderDismissed", "playbackSpeed", "autoPlayNext", "downloadWifiOnly",
+        "audioQuality", "adsWatchedToday", "claimedAdMilestone7", "claimedAdMilestone13",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ListenerProfile": {
+      "title": "ListenerProfile",
+      "description": "A family listener profile with coin wallet and streak progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "avatarStyle": { "type": "integer" },
+        "avatarColorHex": { "type": "integer" },
+        "primary": { "type": "boolean" },
+        "joined": { "type": "boolean" },
+        "streakDays": { "type": "integer" },
+        "coinBalance": { "type": "integer" },
+        "premiumMinutesLeft": { "type": "integer" },
+        "premiumExpiry": { "type": "string" },
+        "totalMinutesListened": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "avatarStyle", "avatarColorHex", "primary", "joined",
+        "streakDays", "coinBalance", "premiumMinutesLeft", "premiumExpiry",
+        "totalMinutesListened", "createdAt", "updatedAt"
+      ]
+    },
+    "UserLibraryEntry": {
+      "title": "UserLibraryEntry",
+      "description": "Per-user listening history, bookmarks, likes, and playback state for an audio series.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "seriesId": { "type": "string" },
+        "currentEpisode": { "type": "integer" },
+        "progressFraction": { "type": "number" },
+        "inMyList": { "type": "boolean" },
+        "downloaded": { "type": "boolean" },
+        "inHistory": { "type": "boolean" },
+        "liked": { "type": "boolean" },
+        "savedEpisodesCount": { "type": "integer" },
+        "lastPlayedAt": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "seriesId", "currentEpisode", "progressFraction", "inMyList",
+        "downloaded", "inHistory", "liked", "savedEpisodesCount", "lastPlayedAt", "updatedAt"
+      ]
+    },
+    "UserEpisodeState": {
+      "title": "UserEpisodeState",
+      "description": "Per-user episode unlock, download, bookmark, and playback position.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "seriesId": { "type": "string" },
+        "unlocked": { "type": "boolean" },
+        "downloaded": { "type": "boolean" },
+        "saved": { "type": "boolean" },
+        "listenedSeconds": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "seriesId", "unlocked", "downloaded", "saved", "listenedSeconds", "updatedAt"]
+    },
+    "UserStreakDay": {
+      "title": "UserStreakDay",
+      "description": "Per-user daily listening streak check-in record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "dayOfMonth": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "rewardCoins": { "type": "integer" },
+        "jackpotDay": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "year", "month", "dayOfMonth", "completed", "rewardCoins", "jackpotDay", "updatedAt"]
+    },
+    "CoinTransaction": {
+      "title": "CoinTransaction",
+      "description": "Append-only ledger of free coin rewards and episode unlocks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "coinsDelta": { "type": "integer" },
+        "category": { "type": "string" },
+        "timestampMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "coinsDelta", "category", "timestampMs", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/catalog_series/{seriesId}": {
+      "schema": { "$ref": "#/entities/CatalogSeries" },
+      "description": "Copyright-free Public Domain & CC0 audio drama series catalog."
+    },
+    "/catalog_series/{seriesId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/CatalogEpisode" },
+      "description": "Audio drama episodes and scripts for each free catalog series."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Authenticated user's synced settings and Watch & Earn daily progress."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ListenerProfile" },
+      "description": "Family listener profiles owned by the authenticated user."
+    },
+    "/users/{userId}/library/{seriesId}": {
+      "schema": { "$ref": "#/entities/UserLibraryEntry" },
+      "description": "Per-user playback history, favorites, downloads, and likes."
+    },
+    "/users/{userId}/episode_states/{episodeId}": {
+      "schema": { "$ref": "#/entities/UserEpisodeState" },
+      "description": "Per-user unlocked, downloaded, saved, and listened episode states."
+    },
+    "/users/{userId}/streaks/{dayKey}": {
+      "schema": { "$ref": "#/entities/UserStreakDay" },
+      "description": "Per-user listening streak check-in calendar."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/CoinTransaction" },
+      "description": "Append-only free coin wallet transaction history."
+    }
+  }
+}

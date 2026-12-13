@@ -1,0 +1,371 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Helper Functions ────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && !id.matches('.*[/\\\\.].*');
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    // ─── Schema Validators ───────────────────────────────────────────────────
+
+    function isValidCatalogSeries(data) {
+      return data.keys().hasAll([
+          'title', 'localizedTitle', 'author', 'genre', 'language', 'tagsCsv', 'synopsis',
+          'playsLabel', 'rating', 'totalEpisodes', 'coverVariant', 'tintHex', 'likesCount',
+          'featuredHero', 'newArrival', 'trailer', 'topPick', 'popularRank', 'completed',
+          'topRated', 'licenseInfo', 'freePublicDomain', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'localizedTitle', 'author', 'genre', 'language', 'tagsCsv', 'synopsis',
+          'playsLabel', 'rating', 'totalEpisodes', 'coverVariant', 'tintHex', 'likesCount',
+          'featuredHero', 'newArrival', 'trailer', 'topPick', 'popularRank', 'completed',
+          'topRated', 'licenseInfo', 'freePublicDomain', 'createdBy', 'createdAt'
+        ])
+        && isValidStr(data.title, 1, 160)
+        && isValidStr(data.localizedTitle, 0, 160)
+        && isValidStr(data.author, 1, 120)
+        && isValidStr(data.genre, 1, 60)
+        && isValidStr(data.language, 1, 60)
+        && isValidStr(data.tagsCsv, 0, 300)
+        && isValidStr(data.synopsis, 1, 2000)
+        && isValidStr(data.playsLabel, 1, 30)
+        && data.rating is number && data.rating >= 0 && data.rating <= 5
+        && data.totalEpisodes is int && data.totalEpisodes >= 1 && data.totalEpisodes <= 5000
+        && data.coverVariant is int && data.coverVariant >= 0 && data.coverVariant <= 20
+        && data.tintHex is int
+        && data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 100000000
+        && data.featuredHero is bool
+        && data.newArrival is bool
+        && data.trailer is bool
+        && data.topPick is bool
+        && data.popularRank is int && data.popularRank >= 0 && data.popularRank <= 100
+        && data.completed is bool
+        && data.topRated is bool
+        && isValidStr(data.licenseInfo, 1, 160)
+        && data.freePublicDomain is bool && data.freePublicDomain == true
+        && isValidStr(data.createdBy, 1, 128)
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCatalogEpisode(data, seriesId) {
+      return data.keys().hasAll([
+          'seriesId', 'episodeNumber', 'title', 'durationSeconds', 'lockedByDefault',
+          'coinCost', 'scriptText', 'freePublicDomain', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'seriesId', 'episodeNumber', 'title', 'durationSeconds', 'lockedByDefault',
+          'coinCost', 'scriptText', 'freePublicDomain', 'createdBy', 'createdAt'
+        ])
+        && data.seriesId == seriesId
+        && data.episodeNumber is int && data.episodeNumber >= 1 && data.episodeNumber <= 5000
+        && isValidStr(data.title, 1, 180)
+        && data.durationSeconds is int && data.durationSeconds >= 10 && data.durationSeconds <= 14400
+        && data.lockedByDefault is bool
+        && data.coinCost is int && data.coinCost >= 0 && data.coinCost <= 500
+        && isValidStr(data.scriptText, 1, 4000)
+        && data.freePublicDomain is bool && data.freePublicDomain == true
+        && isValidStr(data.createdBy, 1, 128)
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'email', 'selectedLanguage', 'activeProfileId',
+          'reminderDismissed', 'playbackSpeed', 'autoPlayNext', 'downloadWifiOnly',
+          'audioQuality', 'adsWatchedToday', 'claimedAdMilestone7', 'claimedAdMilestone13',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'email', 'selectedLanguage', 'activeProfileId',
+          'reminderDismissed', 'playbackSpeed', 'autoPlayNext', 'downloadWifiOnly',
+          'audioQuality', 'adsWatchedToday', 'claimedAdMilestone7', 'claimedAdMilestone13',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidStr(data.displayName, 1, 120)
+        && isValidStr(data.email, 0, 200)
+        && isValidStr(data.selectedLanguage, 1, 60)
+        && isValidStr(data.activeProfileId, 1, 64)
+        && data.reminderDismissed is bool
+        && data.playbackSpeed is number && data.playbackSpeed >= 0.5 && data.playbackSpeed <= 3.0
+        && data.autoPlayNext is bool
+        && data.downloadWifiOnly is bool
+        && isValidStr(data.audioQuality, 1, 60)
+        && data.adsWatchedToday is int && data.adsWatchedToday >= 0 && data.adsWatchedToday <= 13
+        && data.claimedAdMilestone7 is bool
+        && data.claimedAdMilestone13 is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidListenerProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'avatarStyle', 'avatarColorHex', 'primary', 'joined',
+          'streakDays', 'coinBalance', 'premiumMinutesLeft', 'premiumExpiry',
+          'totalMinutesListened', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'avatarStyle', 'avatarColorHex', 'primary', 'joined',
+          'streakDays', 'coinBalance', 'premiumMinutesLeft', 'premiumExpiry',
+          'totalMinutesListened', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidStr(data.name, 1, 60)
+        && data.avatarStyle is int && data.avatarStyle >= 0 && data.avatarStyle <= 10
+        && data.avatarColorHex is int
+        && data.primary is bool
+        && data.joined is bool
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000
+        && data.coinBalance is int && data.coinBalance >= 0 && data.coinBalance <= 1000000
+        && data.premiumMinutesLeft is int && data.premiumMinutesLeft >= 0 && data.premiumMinutesLeft <= 100000
+        && isValidStr(data.premiumExpiry, 0, 60)
+        && data.totalMinutesListened is int && data.totalMinutesListened >= 0 && data.totalMinutesListened <= 10000000
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLibraryEntry(data, userId, seriesId) {
+      return data.keys().hasAll([
+          'userId', 'seriesId', 'currentEpisode', 'progressFraction', 'inMyList',
+          'downloaded', 'inHistory', 'liked', 'savedEpisodesCount', 'lastPlayedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'seriesId', 'currentEpisode', 'progressFraction', 'inMyList',
+          'downloaded', 'inHistory', 'liked', 'savedEpisodesCount', 'lastPlayedAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.seriesId == seriesId
+        && data.currentEpisode is int && data.currentEpisode >= 1 && data.currentEpisode <= 5000
+        && data.progressFraction is number && data.progressFraction >= 0.0 && data.progressFraction <= 1.0
+        && data.inMyList is bool
+        && data.downloaded is bool
+        && data.inHistory is bool
+        && data.liked is bool
+        && data.savedEpisodesCount is int && data.savedEpisodesCount >= 0 && data.savedEpisodesCount <= 5000
+        && data.lastPlayedAt is int && data.lastPlayedAt >= 0
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEpisodeState(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'seriesId', 'unlocked', 'downloaded', 'saved', 'listenedSeconds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'seriesId', 'unlocked', 'downloaded', 'saved', 'listenedSeconds', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidStr(data.seriesId, 1, 64)
+        && data.unlocked is bool
+        && data.downloaded is bool
+        && data.saved is bool
+        && data.listenedSeconds is int && data.listenedSeconds >= 0 && data.listenedSeconds <= 14400
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStreakDay(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'year', 'month', 'dayOfMonth', 'completed', 'rewardCoins', 'jackpotDay', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'year', 'month', 'dayOfMonth', 'completed', 'rewardCoins', 'jackpotDay', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.year is int && data.year >= 2020 && data.year <= 2100
+        && data.month is int && data.month >= 1 && data.month <= 12
+        && data.dayOfMonth is int && data.dayOfMonth >= 1 && data.dayOfMonth <= 31
+        && data.completed is bool
+        && data.rewardCoins is int && data.rewardCoins >= 0 && data.rewardCoins <= 1000
+        && data.jackpotDay is bool
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCoinTransaction(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'coinsDelta', 'category', 'timestampMs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'coinsDelta', 'category', 'timestampMs', 'createdAt'
+        ])
+        && data.userId == userId
+        && isValidStr(data.title, 1, 180)
+        && data.coinsDelta is int && data.coinsDelta >= -10000 && data.coinsDelta <= 10000
+        && isValidStr(data.category, 1, 40)
+        && data.timestampMs is int && data.timestampMs >= 0
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // ─── Shared Free Public-Domain Audio Series Catalog ──────────────────────
+
+    match /catalog_series/{seriesId} {
+      allow get, list: if isSignedIn() && existing().freePublicDomain == true;
+
+      allow create: if isSignedIn()
+        && isValidId(seriesId)
+        && isValidCatalogSeries(incoming())
+        && incoming().createdBy == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && isOwner(existing().createdBy)
+        && isValidCatalogSeries(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'localizedTitle', 'synopsis', 'playsLabel', 'rating', 'likesCount', 'licenseInfo'
+        ]);
+
+      allow delete: if false;
+
+      match /episodes/{episodeId} {
+        allow get, list: if isSignedIn() && existing().freePublicDomain == true;
+
+        allow create: if isSignedIn()
+          && isValidId(episodeId)
+          && isValidCatalogEpisode(incoming(), seriesId)
+          && incoming().createdBy == request.auth.uid;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ─── Authenticated User Cloud State ──────────────────────────────────────
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId);
+
+      allow update: if isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'email', 'selectedLanguage', 'activeProfileId', 'reminderDismissed',
+          'playbackSpeed', 'autoPlayNext', 'downloadWifiOnly', 'audioQuality',
+          'adsWatchedToday', 'claimedAdMilestone7', 'claimedAdMilestone13', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /profiles/{profileId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(profileId)
+          && isValidListenerProfile(incoming(), userId);
+
+        allow update: if isOwner(userId)
+          && isValidListenerProfile(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'avatarStyle', 'avatarColorHex', 'joined', 'streakDays',
+            'coinBalance', 'premiumMinutesLeft', 'premiumExpiry',
+            'totalMinutesListened', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && existing().primary == false;
+      }
+
+      match /library/{seriesId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(seriesId)
+          && isValidLibraryEntry(incoming(), userId, seriesId);
+
+        allow update: if isOwner(userId)
+          && isValidLibraryEntry(incoming(), userId, seriesId)
+          && incoming().userId == existing().userId
+          && incoming().seriesId == existing().seriesId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'currentEpisode', 'progressFraction', 'inMyList', 'downloaded',
+            'inHistory', 'liked', 'savedEpisodesCount', 'lastPlayedAt', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId);
+      }
+
+      match /episode_states/{episodeId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(episodeId)
+          && isValidEpisodeState(incoming(), userId);
+
+        allow update: if isOwner(userId)
+          && isValidEpisodeState(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().seriesId == existing().seriesId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'unlocked', 'downloaded', 'saved', 'listenedSeconds', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId);
+      }
+
+      match /streaks/{dayKey} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(dayKey)
+          && isValidStreakDay(incoming(), userId);
+
+        allow update: if isOwner(userId)
+          && isValidStreakDay(incoming(), userId)
+          && incoming().userId == existing().userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'completed', 'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+
+      match /transactions/{txId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(txId)
+          && isValidCoinTransaction(incoming(), userId);
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

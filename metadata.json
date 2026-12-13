@@ -1,0 +1,6 @@
+{
+  "name": "KathaFM",
+  "description": "Multilingual audio series streaming platform featuring curated carousels, vertical trailer discovery, listening streaks, multi-profile library management, coin store, and full audio drama playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
